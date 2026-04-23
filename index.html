@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>颐养天年 - 智慧养老服务平台</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #E8A87C;
+            --primary-dark: #D4956C;
+            --primary-light: #FFF5EE;
+            --secondary: #85C1E9;
+            --success: #82E0AA;
+            --warning: #F8C471;
+            --danger: #F1948A;
+            --text-dark: #2C3E50;
+            --text-medium: #5D6D7E;
+            --text-light: #95A5A6;
+            --bg-light: #F8F9FA;
+            --bg-white: #FFFFFF;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-light);
+            min-height: 100vh;
+            color: var(--text-dark);
+            -webkit-font-smoothing: antialiased;
+        }
+        .app-container {
+            max-width: 430px;
+            margin: 0 auto;
+            background: var(--bg-light);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .page { 
+            display: none; 
+            min-height: 100vh;
+            animation: fadeIn 0.3s ease;
+        }
+        .page.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 状态栏 */
+        .status-bar {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        /* 登录页 */
+        .login-page {
+            background: linear-gradient(180deg, var(--bg-white) 0%, var(--primary-light) 100%);
+            min-height: 100vh;
+        }
+        .login-hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 50px 30px 80px;
+            text-align: center;
+            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+            position: relative;
+            overflow: hidden;
+        }
+        .login-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        .login-logo {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 20px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid rgba(255,255,255,0.3);
+            position: relative;
+            z-index: 1;
+        }
+        .login-logo img { width: 55px; height: 55px; filter: brightness(0) invert(1); }
+        .login-title {
+            font-size: 28px;
+            color: white;
+            font-weight: 700;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+        .login-subtitle {
+            font-size: 14px;
+            color: rgba(255,255,255,0.9);
+            position: relative;
+            z-index: 1;
+        }
+        .login-form-container {
+            margin: -40px 20px 20px;
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            padding: 30px 25px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            z-index: 2;
+        }
+        .login-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            background: var(--bg-light);
+            border-radius: var(--radius-md);
+            padding: 4px;
+        }
+        .login-tab {
+            flex: 1;
+            padding: 12px;
+            text-align: center;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-medium);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .login-tab.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            font-size: 13px;
+            color: var(--text-medium);
+            margin-bottom: 8px;
+            display: block;
+            font-weight: 500;
+        }
+        .form-input-wrapper {
+            display: flex;
+            align-items: center;
+            background: var(--bg-light);
+            border-radius: var(--radius-md);
+            padding: 4px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .form-input-wrapper:focus-within {
+            border-color: var(--primary);
+            background: var(--bg-white);
+            box-shadow: 0 0 0 4px rgba(232,168,124,0.1);
+        }
+        .form-input-wrapper img {
+            width: 22px;
+            height: 22px;
+            margin: 0 12px;
+            opacity: 0.5;
+        }
+        .form-input-wrapper input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 14px 0;
+            font-size: 16px;
+            outline: none;
+            color: var(--text-dark);
+        }
+        .form-input-wrapper input::placeholder { color: var(--text-light); }
+        .login-btn {
+            width: 100%;
+            height: 52px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(232,168,124,0.4);
+            transition: all 0.3s;
+        }
+        .login-btn:active { transform: scale(0.98); }
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+        .login-options a {
+            color: var(--primary-dark);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            color: var(--text-light);
+            font-size: 13px;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #ddd, transparent);
+        }
+        .divider span { padding: 0 15px; }
+        .social-login {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+        .social-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--bg-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        .social-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        .social-btn img { width: 26px; height: 26px; }
+        .login-footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        .login-footer a { color: var(--primary-dark); }
+
+        /* 首页 */
+        .home-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 20px;
+            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+            position: relative;
+            overflow: hidden;
+        }
+        .home-header::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            right: -30px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .location-selector {
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .location-selector img {
+            width: 18px;
+            height: 18px;
+            margin-right: 6px;
+            filter: brightness(0) invert(1);
+        }
+        .notification-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+        }
+        .notification-btn img {
+            width: 22px;
+            height: 22px;
+            filter: brightness(0) invert(1);
+        }
+        .notification-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 10px;
+            height: 10px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid var(--primary);
+        }
+        .user-card {
+            display: flex;
+            align-items: center;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            padding: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid rgba(255,255,255,0.5);
+            overflow: hidden;
+            margin-right: 15px;
+        }
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .user-info { flex: 1; }
+        .user-name {
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .user-phone {
+            color: rgba(255,255,255,0.8);
+            font-size: 13px;
+        }
+        .vip-tag {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #8B4513;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: -30px 15px 20px;
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            padding: 20px 15px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            z-index: 2;
+        }
+        .quick-item {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .quick-item:active { transform: scale(0.95); }
+        .quick-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            position: relative;
+        }
+        .quick-icon img { width: 28px; height: 28px; }
+        .quick-icon.consult { background: linear-gradient(135deg, #FFE5E5 0%, #FFD6D6 100%); }
+        .quick-icon.medical { background: linear-gradient(135deg, #E5F3FF 0%, #D6EBFF 100%); }
+        .quick-icon.health { background: linear-gradient(135deg, #E5FFE5 0%, #D6FFD6 100%); }
+        .quick-icon.emotion { background: linear-gradient(135deg, #FFF5E5 0%, #FFEDD6 100%); }
+        .quick-item span {
+            font-size: 12px;
+            color: var(--text-medium);
+            font-weight: 500;
+        }
+        .section {
+            margin: 0 15px 20px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+        .section-more {
+            font-size: 13px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .section-more::after {
+            content: '›';
+            margin-left: 4px;
+            font-size: 16px;
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .service-item {
+            background: var(--bg-white);
+            border-radius: var(--radius-md);
+            padding: 15px 8px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .service-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        .service-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+        }
+        .service-icon img { width: 24px; height: 24px; }
+        .service-item span {
+            font-size: 12px;
+            color: var(--text-medium);
+        }
+        .banner-carousel {
+            margin: 0 15px 20px;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            position: relative;
+            height: 140px;
+        }
+        .banner-slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-light) 0%, #FFE4D6 100%);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .banner-slide.active { opacity: 1; }
+        .banner-content { flex: 1; }
+        .banner-tag {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-bottom: 10px;
+        }
+        .banner-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+        .banner-desc {
+            font-size: 13px;
+            color: var(--text-medium);
+        }
+        .banner-img {
+            width: 100px;
+            height: 100px;
+            border-radius: var(--radius-md);
+            object-fit: cover;
+        }
+        .banner-dots {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+        }
+        .banner-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+        .banner-dot.active { background: var(--primary); }
+        .health-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin: 0 15px 20px;
+            box-shadow: var(--shadow-sm);
+        }
+        .health-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .health-card-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .health-date {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        .health-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+        .metric-item {
+            text-align: center;
+        }
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+        .metric-status {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-top: 6px;
+            display: inline-block;
+        }
+        .metric-status.good { background: #D4EDDA; color: #155724; }
+        .metric-status.warning { background: #FFF3CD; color: #856404; }
+
+        /* 底部导航 */
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 430px;
+            background: var(--bg-white);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 20px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            z-index: 100;
+        }
+        .tab-item {
+            flex: 1;
+            text-align: center;
+            padding: 5px;
+            cursor: pointer;
+            position: relative;
+        }
+        .tab-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 4px;
+            transition: all 0.3s;
+        }
+        .tab-icon img {
+            width: 24px;
+            height: 24px;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+        .tab-item.active .tab-icon {
+            background: linear-gradient(135deg, var(--primary-light) 0%, rgba(232,168,124,0.2) 100%);
+        }
+        .tab-item.active .tab-icon img {
+            opacity: 1;
+        }
+        .tab-item span {
+            font-size: 11px;
+            color: var(--text-light);
+            transition: all 0.3s;
+        }
+        .tab-item.active span {
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        /* 页面头部 */
+        .page-header {
+            background: var(--bg-white);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--text-dark);
+            cursor: pointer;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .back-btn:hover { background: var(--bg-light); }
+        .page-title {
+            flex: 1;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .header-action {
+            width: 40px;
+            text-align: right;
+        }
+
+        /* 城市选择页 */
+        .search-box {
+            padding: 15px 20px;
+            background: var(--bg-white);
+        }
+        .search-input-wrapper {
+            display: flex;
+            align-items: center;
+            background: var(--bg-light);
+            border-radius: var(--radius-xl);
+            padding: 4px 4px 4px 15px;
+        }
+        .search-input-wrapper img {
+            width: 20px;
+            height: 20px;
+            opacity: 0.4;
+            margin-right: 10px;
+        }
+        .search-input-wrapper input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 12px 0;
+            font-size: 15px;
+            outline: none;
+        }
+        .city-current {
+            background: var(--bg-white);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+        }
+        .city-current-label {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-right: 15px;
+        }
+        .city-current-value {
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        .city-current-value img {
+            width: 20px;
+            height: 20px;
+            margin-right: 6px;
+        }
+        .city-section {
+            background: var(--bg-white);
+            margin-top: 10px;
+        }
+        .city-section-title {
+            padding: 15px 20px;
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        .hot-cities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 0 20px 20px;
+        }
+        .city-tag {
+            padding: 10px 20px;
+            background: var(--bg-light);
+            border-radius: var(--radius-xl);
+            font-size: 14px;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .city-tag:hover, .city-tag.active {
+            background: var(--primary);
+            color: white;
+        }
+        .city-list {
+            padding: 0 20px;
+        }
+        .city-item {
+            padding: 16px 0;
+            border-bottom: 1px solid #f5f5f5;
+            font-size: 15px;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .city-item:last-child { border-bottom: none; }
+        .city-item img {
+            width: 16px;
+            height: 16px;
+            margin-right: 10px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .city-item.active img { opacity: 1; }
+        .city-item.active { color: var(--primary-dark); font-weight: 500; }
+
+        /* 功能页面 */
+        .feature-page { background: var(--bg-light); }
+        .feature-hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 30px 20px;
+            text-align: center;
+            color: white;
+        }
+        .feature-hero-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+        }
+        .feature-hero-icon img {
+            width: 45px;
+            height: 45px;
+            filter: brightness(0) invert(1);
+        }
+        .feature-hero-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .feature-hero-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 15px;
+            margin-top: -20px;
+            position: relative;
+            z-index: 2;
+        }
+        .feature-item {
+            background: var(--bg-white);
+            border-radius: var(--radius-md);
+            padding: 20px 10px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .feature-item:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+        .feature-item img {
+            width: 40px;
+            height: 40px;
+            margin-bottom: 10px;
+        }
+        .feature-item span {
+            display: block;
+            font-size: 13px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        .content-card {
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            margin: 0 15px 15px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+        .content-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .content-card-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-badge.success { background: #D4EDDA; color: #155724; }
+        .status-badge.warning { background: #FFF3CD; color: #856404; }
+        .status-badge.primary { background: var(--primary-light); color: var(--primary-dark); }
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .info-item:last-child { border-bottom: none; }
+        .info-label {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: var(--text-medium);
+        }
+        .info-label img {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            opacity: 0.6;
+        }
+        .info-value {
+            font-size: 14px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        .action-btn {
+            width: 100%;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            box-shadow: 0 4px 15px rgba(232,168,124,0.4);
+        }
+        .doctor-card {
+            display: flex;
+            align-items: center;
+            background: var(--bg-light);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+        .doctor-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+        .doctor-info { flex: 1; }
+        .doctor-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .doctor-title {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+        .doctor-rating {
+            display: flex;
+            align-items: center;
+            margin-top: 6px;
+        }
+        .stars {
+            color: #FFC107;
+            font-size: 14px;
+            margin-right: 6px;
+        }
+        .rating-text {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        .consult-btn-small {
+            padding: 8px 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-xl);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .empty-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            background: var(--bg-light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .empty-icon img {
+            width: 60px;
+            height: 60px;
+            opacity: 0.5;
+        }
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+        .empty-desc {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        /* 加载动画 */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--radius-sm);
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* 滚动条美化 */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        /* 安全区域适配 */
+        @supports (padding-bottom: env(safe-area-inset-bottom)) {
+            .tab-bar { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 登录页 -->
+        <div class="page login-page active" id="page-login">
+            <div class="login-hero">
+                <div class="login-logo">
+                    <img src="images/logo.png" alt="logo">
+                </div>
+                <h1 class="login-title">颐养天年</h1>
+                <p class="login-subtitle">智慧养老服务平台</p>
+            </div>
+            <div class="login-form-container">
+                <div class="login-tabs">
+                    <div class="login-tab active" onclick="switchLoginTab(this, 'password')">密码登录</div>
+                    <div class="login-tab" onclick="switchLoginTab(this, 'code')">验证码登录</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">手机号码</label>
+                    <div class="form-input-wrapper">
+                        <img src="images/phone.png" alt="phone">
+                        <input type="tel" placeholder="请输入手机号" maxlength="11">
+                    </div>
+                </div>
+                <div class="form-group" id="password-group">
+                    <label class="form-label">登录密码</label>
+                    <div class="form-input-wrapper">
+                        <img src="images/record.png" alt="password">
+                        <input type="password" placeholder="请输入密码">
+                    </div>
+                </div>
+                <button class="login-btn" onclick="login()">登 录</button>
+                <div class="login-options">
+                    <a href="#">忘记密码？</a>
+                    <a href="#">新用户注册</a>
+                </div>
+                <div class="divider"><span>其他登录方式</span></div>
+                <div class="social-login">
+                    <div class="social-btn" onclick="socialLogin('wechat')">
+                        <img src="images/chat.png" alt="wechat">
+                    </div>
+                    <div class="social-btn" onclick="socialLogin('phone')">
+                        <img src="images/phone.png" alt="phone">
+                    </div>
+                </div>
+            </div>
+            <div class="login-footer">
+                登录即表示同意 <a href="#">用户协议</a> 和 <a href="#">隐私政策</a>
+            </div>
+        </div>
+
+        <!-- 首页 -->
+        <div class="page" id="page-home">
+            <div class="home-header">
+                <div class="header-top">
+                    <div class="location-selector" onclick="goToPage('page-city')">
+                        <img src="images/location.png" alt="location">
+                        <span id="current-city">北京市</span>
+                    </div>
+                    <div class="notification-btn">
+                        <img src="images/chat.png" alt="notification">
+                        <div class="notification-badge"></div>
+                    </div>
+                </div>
+                <div class="user-card">
+                    <div class="user-avatar">
+                        <img src="images/elderly-hero.jpg" alt="avatar">
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">张大爷，您好！</div>
+                        <div class="user-phone">138****1234</div>
+                    </div>
+                    <div class="vip-tag">VIP会员</div>
+                </div>
+            </div>
+            <div class="quick-actions">
+                <div class="quick-item" onclick="goToPage('page-consult')">
+                    <div class="quick-icon consult">
+                        <img src="images/doctor.png" alt="consult">
+                    </div>
+                    <span>在线咨询</span>
+                </div>
+                <div class="quick-item" onclick="goToPage('page-medical')">
+                    <div class="quick-icon medical">
+                        <img src="images/remote.png" alt="medical">
+                    </div>
+                    <span>远程医疗</span>
+                </div>
+                <div class="quick-item" onclick="goToPage('page-health')">
+                    <div class="quick-icon health">
+                        <img src="images/health.png" alt="health">
+                    </div>
+                    <span>健康检测</span>
+                </div>
+                <div class="quick-item" onclick="goToPage('page-emotion')">
+                    <div class="quick-icon emotion">
+                        <img src="images/emotion.png" alt="emotion">
+                    </div>
+                    <span>情感关怀</span>
+                </div>
+            </div>
+            <div class="section">
+                <div class="section-header">
+                    <div class="section-title">热门服务</div>
+                    <div class="section-more" onclick="showToast('更多服务即将上线')">查看更多</div>
+                </div>
+                <div class="services-grid">
+                    <div class="service-item" onclick="goToPage('page-medical')">
+                        <div class="service-icon" style="background: #FFE5E5;">
+                            <img src="images/hospital.png" alt="hospital">
+                        </div>
+                        <span>预约挂号</span>
+                    </div>
+                    <div class="service-item" onclick="goToPage('page-medical')">
+                        <div class="service-icon" style="background: #E5F3FF;">
+                            <img src="images/medicine.png" alt="medicine">
+                        </div>
+                        <span>送药上门</span>
+                    </div>
+                    <div class="service-item" onclick="goToPage('page-medical')">
+                        <div class="service-icon" style="background: #FFF5E5;">
+                            <img src="images/ambulance.png" alt="ambulance">
+                        </div>
+                        <span>紧急救援</span>
+                    </div>
+                    <div class="service-item" onclick="goToPage('page-medical')">
+                        <div class="service-icon" style="background: #E5FFE5;">
+                            <img src="images/nurse.png" alt="nurse">
+                        </div>
+                        <span>上门护理</span>
+                    </div>
+                    <div class="service-item" onclick="goToPage('page-health')">
+                        <div class="service-icon" style="background: #F5E5FF;">
+                            <img src="images/heart.png" alt="heart">
+                        </div>
+                        <span>心率监测</span>
+                    </div>
+                    <div class="service-item" onclick="goToPage('page-health')">
+                        <div class="service-icon" style="background: #E5FFF5;">
+                            <img src="images/check.png" alt="check">
+                        </div>
+                        <span>体检预约</span>
+                    </div>
+                    <div class="service-item" onclick="goToPage('page-emotion')">
+                        <div class="service-icon" style="background: #FFE5F5;">
+                            <img src="images/family.png" alt="family">
+                        </div>
+                        <span>家庭关爱</span>
+                    </div>
+                    <div class="service-item" onclick="goToPage('page-emotion')">
+                        <div class="service-icon" style="background: #F0F5FF;">
+                            <img src="images/video.png" alt="video">
+                        </div>
+                        <span>视频通话</span>
+                    </div>
+                </div>
+            </div>
+            <div class="banner-carousel">
+                <div class="banner-slide active">
+                    <div class="banner-content">
+                        <div class="banner-tag">健康资讯</div>
+                        <div class="banner-title">老年人春季养生指南</div>
+                        <div class="banner-desc">科学饮食，健康运动</div>
+                    </div>
+                    <img class="banner-img" src="images/happy-elderly.jpg" alt="banner">
+                </div>
+                <div class="banner-slide">
+                    <div class="banner-content">
+                        <div class="banner-tag">专家讲座</div>
+                        <div class="banner-title">心血管健康讲座</div>
+                        <div class="banner-desc">本周六上午9:00</div>
+                    </div>
+                    <img class="banner-img" src="images/elderly-couple.jpg" alt="banner">
+                </div>
+                <div class="banner-dots">
+                    <div class="banner-dot active" onclick="switchBanner(0)"></div>
+                    <div class="banner-dot" onclick="switchBanner(1)"></div>
+                </div>
+            </div>
+            <div class="health-card">
+                <div class="health-card-header">
+                    <div class="health-card-title">今日健康数据</div>
+                    <div class="health-date">2026年4月23日</div>
+                </div>
+                <div class="health-metrics">
+                    <div class="metric-item">
+                        <div class="metric-value">5,280</div>
+                        <div class="metric-label">步数</div>
+                        <div class="metric-status good">正常</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">72</div>
+                        <div class="metric-label">心率</div>
+                        <div class="metric-status good">正常</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">7.5h</div>
+                        <div class="metric-label">睡眠</div>
+                        <div class="metric-status good">良好</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 城市选择页 -->
+        <div class="page" id="page-city">
+            <div class="page-header">
+                <div class="back-btn" onclick="goBack()">‹</div>
+                <div class="page-title">切换城市</div>
+                <div class="header-action"></div>
+            </div>
+            <div class="search-box">
+                <div class="search-input-wrapper">
+                    <img src="images/location.png" alt="search">
+                    <input type="text" placeholder="请输入城市名称">
+                </div>
+            </div>
+            <div class="city-current">
+                <span class="city-current-label">当前定位</span>
+                <div class="city-current-value">
+                    <img src="images/location.png" alt="location">
+                    <span>北京市</span>
+                </div>
+            </div>
+            <div class="city-section">
+                <div class="city-section-title">热门城市</div>
+                <div class="hot-cities">
+                    <div class="city-tag active" onclick="selectCity(this, '北京市')">北京</div>
+                    <div class="city-tag" onclick="selectCity(this, '上海市')">上海</div>
+                    <div class="city-tag" onclick="selectCity(this, '广州市')">广州</div>
+                    <div class="city-tag" onclick="selectCity(this, '深圳市')">深圳</div>
+                    <div class="city-tag" onclick="selectCity(this, '杭州市')">杭州</div>
+                    <div class="city-tag" onclick="selectCity(this, '成都市')">成都</div>
+                    <div class="city-tag" onclick="selectCity(this, '武汉市')">武汉</div>
+                    <div class="city-tag" onclick="selectCity(this, '西安市')">西安</div>
+                </div>
+            </div>
+            <div class="city-section">
+                <div class="city-section-title">全部城市</div>
+                <div class="city-list">
+                    <div class="city-item active" onclick="selectCityItem(this, '北京市')">
+                        <img src="images/check.png" alt="check">
+                        北京
+                    </div>
+                    <div class="city-item" onclick="selectCityItem(this, '上海市')">
+                        <img src="images/check.png" alt="check">
+                        上海
+                    </div>
+                    <div class="city-item" onclick="selectCityItem(this, '广州市')">
+                        <img src="images/check.png" alt="check">
+                        广州
+                    </div>
+                    <div class="city-item" onclick="selectCityItem(this, '深圳市')">
+                        <img src="images/check.png" alt="check">
+                        深圳
+                    </div>
+                    <div class="city-item" onclick="selectCityItem(this, '杭州市')">
+                        <img src="images/check.png" alt="check">
+                        杭州
+                    </div>
+                    <div class="city-item" onclick="selectCityItem(this, '南京市')">
+                        <img src="images/check.png" alt="check">
+                        南京
+                    </div>
+                    <div class="city-item" onclick="selectCityItem(this, '成都市')">
+                        <img src="images/check.png" alt="check">
+                        成都
+                    </div>
+                    <div class="city-item" onclick="selectCityItem(this, '武汉市')">
+                        <img src="images/check.png" alt="check">
+                        武汉
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 在线咨询页 -->
+        <div class="page feature-page" id="page-consult">
+            <div class="page-header">
+                <div class="back-btn" onclick="goToPage('page-home')">‹</div>
+                <div class="page-title">在线咨询</div>
+                <div class="header-action"></div>
+            </div>
+            <div class="feature-hero">
+                <div class="feature-hero-icon">
+                    <img src="images/doctor.png" alt="consult">
+                </div>
+                <div class="feature-hero-title">在线咨询</div>
+                <div class="feature-hero-subtitle">专业医师一对一服务</div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <img src="images/doctor.png" alt="doctor">
+                    <span>全科咨询</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/heart.png" alt="heart">
+                    <span>心血管</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/medicine.png" alt="medicine">
+                    <span>用药指导</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/nurse.png" alt="nurse">
+                    <span>护理咨询</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/health.png" alt="health">
+                    <span>康复指导</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/emotion.png" alt="emotion">
+                    <span>心理咨询</span>
+                </div>
+            </div>
+            <div class="content-card">
+                <div class="content-card-header">
+                    <div class="content-card-title">推荐医生</div>
+                    <span style="font-size:12px;color:#999;">在线 128 位</span>
+                </div>
+                <div class="doctor-card">
+                    <img class="doctor-avatar" src="images/doctor-consult.jpg" alt="doctor">
+                    <div class="doctor-info">
+                        <div class="doctor-name">李医生</div>
+                        <div class="doctor-title">主任医师 · 心血管内科</div>
+                        <div class="doctor-rating">
+                            <span class="stars">★★★★★</span>
+                            <span class="rating-text">4.9分 | 2,380次咨询</span>
+                        </div>
+                    </div>
+                    <button class="consult-btn-small">咨询</button>
+                </div>
+                <div class="doctor-card">
+                    <img class="doctor-avatar" src="images/elderly-woman.jpg" alt="doctor">
+                    <div class="doctor-info">
+                        <div class="doctor-name">王医生</div>
+                        <div class="doctor-title">副主任医师 · 全科医学</div>
+                        <div class="doctor-rating">
+                            <span class="stars">★★★★★</span>
+                            <span class="rating-text">4.8分 | 1,856次咨询</span>
+                        </div>
+                    </div>
+                    <button class="consult-btn-small">咨询</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 远程医疗页 -->
+        <div class="page feature-page" id="page-medical">
+            <div class="page-header">
+                <div class="back-btn" onclick="goToPage('page-home')">‹</div>
+                <div class="page-title">远程医疗</div>
+                <div class="header-action"></div>
+            </div>
+            <div class="feature-hero">
+                <div class="feature-hero-icon">
+                    <img src="images/remote.png" alt="medical">
+                </div>
+                <div class="feature-hero-title">远程医疗</div>
+                <div class="feature-hero-subtitle">足不出户享受医疗服务</div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <img src="images/hospital.png" alt="appointment">
+                    <span>预约挂号</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/remote.png" alt="remote">
+                    <span>远程问诊</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/medicine.png" alt="medicine">
+                    <span>送药上门</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/ambulance.png" alt="emergency">
+                    <span>紧急救援</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/nurse.png" alt="nurse">
+                    <span>上门护理</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/heart.png" alt="health">
+                    <span>健康管理</span>
+                </div>
+            </div>
+            <div class="content-card">
+                <div class="content-card-header">
+                    <div class="content-card-title">我的预约</div>
+                    <span class="status-badge success">已预约</span>
+                </div>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label"><img src="images/calendar.png" alt="">预约时间</span>
+                        <span class="info-value">2026年4月25日 09:00</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label"><img src="images/hospital.png" alt="">就诊科室</span>
+                        <span class="info-value">心血管内科</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label"><img src="images/doctor.png" alt="">主治医生</span>
+                        <span class="info-value">李主任医师</span>
+                    </div>
+                </div>
+                <button class="action-btn">查看详情</button>
+            </div>
+        </div>
+
+        <!-- 健康检测页 -->
+        <div class="page feature-page" id="page-health">
+            <div class="page-header">
+                <div class="back-btn" onclick="goToPage('page-home')">‹</div>
+                <div class="page-title">健康检测</div>
+                <div class="header-action"></div>
+            </div>
+            <div class="feature-hero">
+                <div class="feature-hero-icon">
+                    <img src="images/health.png" alt="health">
+                </div>
+                <div class="feature-hero-title">健康检测</div>
+                <div class="feature-hero-subtitle">全方位守护您的健康</div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <img src="images/heart.png" alt="heart">
+                    <span>心率监测</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/check.png" alt="blood">
+                    <span>血压监测</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/health.png" alt="blood-sugar">
+                    <span>血糖监测</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/family.png" alt="sleep">
+                    <span>睡眠监测</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/calendar.png" alt="sport">
+                    <span>运动记录</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/record.png" alt="record">
+                    <span>健康档案</span>
+                </div>
+            </div>
+            <div class="content-card">
+                <div class="content-card-header">
+                    <div class="content-card-title">今日健康数据</div>
+                    <span class="status-badge primary">实时更新</span>
+                </div>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label"><img src="images/heart.png" alt="">心率</span>
+                        <span class="info-value" style="color: var(--success);">72 次/分 ✓</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label"><img src="images/check.png" alt="">血压</span>
+                        <span class="info-value" style="color: var(--success);">128/82 mmHg ✓</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label"><img src="images/calendar.png" alt="">步数</span>
+                        <span class="info-value">5,280 步</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label"><img src="images/family.png" alt="">睡眠</span>
+                        <span class="info-value">7.5 小时</span>
+                    </div>
+                </div>
+                <button class="action-btn">查看详细报告</button>
+            </div>
+        </div>
+
+        <!-- 情感关怀页 -->
+        <div class="page feature-page" id="page-emotion">
+            <div class="page-header">
+                <div class="back-btn" onclick="goToPage('page-home')">‹</div>
+                <div class="page-title">情感关怀</div>
+                <div class="header-action"></div>
+            </div>
+            <div class="feature-hero">
+                <div class="feature-hero-icon">
+                    <img src="images/emotion.png" alt="emotion">
+                </div>
+                <div class="feature-hero-title">情感关怀</div>
+                <div class="feature-hero-subtitle">温暖相伴，关爱相随</div>
+            </div>
+            <div class="feature-grid">
+                <div class="feature-item">
+                    <img src="images/phone.png" alt="phone">
+                    <span>语音通话</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/video.png" alt="video">
+                    <span>视频通话</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/chat.png" alt="chat">
+                    <span>在线聊天</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/family.png" alt="family">
+                    <span>家庭关爱</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/emotion.png" alt="emotion">
+                    <span>心理疏导</span>
+                </div>
+                <div class="feature-item">
+                    <img src="images/calendar.png" alt="activity">
+                    <span>社区活动</span>
+                </div>
+            </div>
+            <div class="content-card">
+                <div class="content-card-header">
+                    <div class="content-card-title">视频通话</div>
+                </div>
+                <div style="text-align: center; padding: 20px 0;">
+                    <img src="images/elderly-couple.jpg" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 15px;">
+                    <div style="font-size: 16px; font-weight: 600; margin-bottom: 5px;">与子女视频通话</div>
+                    <div style="font-size: 13px; color: #999; margin-bottom: 20px;">增进亲情交流，分享生活点滴</div>
+                    <button class="action-btn">发起视频通话</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="tab-bar" id="tab-bar">
+            <div class="tab-item active" onclick="goToPage('page-home')">
+                <div class="tab-icon">
+                    <img src="images/home.png" alt="home">
+                </div>
+                <span>首页</span>
+            </div>
+            <div class="tab-item" onclick="goToPage('page-city')">
+                <div class="tab-icon">
+                    <img src="images/location.png" alt="location">
+                </div>
+                <span>城市</span>
+            </div>
+            <div class="tab-item" onclick="goToPage('page-consult')">
+                <div class="tab-icon">
+                    <img src="images/chat.png" alt="chat">
+                </div>
+                <span>咨询</span>
+            </div>
+            <div class="tab-item" onclick="goToPage('page-medical')">
+                <div class="tab-icon">
+                    <img src="images/user.png" alt="user">
+                </div>
+                <span>我的</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.8); color: white; padding: 12px 24px; border-radius: 20px; font-size: 14px; z-index: 1000;"></div>
+
+    <script>
+        let currentPage = 'page-login';
+        let pageHistory = [];
+        let currentBanner = 0;
+        let bannerInterval;
+
+        // 页面切换
+        function goToPage(pageId) {
+            if (currentPage !== pageId && currentPage !== 'page-login') {
+                pageHistory.push(currentPage);
+            }
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            currentPage = pageId;
+            updateTabBar(pageId);
+            
+            // 控制底部导航显示
+            const tabBar = document.getElementById('tab-bar');
+            if (pageId === 'page-login') {
+                tabBar.style.display = 'none';
+            } else {
+                tabBar.style.display = 'flex';
+            }
+            
+            // 启动轮播
+            if (pageId === 'page-home') {
+                startBannerCarousel();
+            } else {
+                stopBannerCarousel();
+            }
+        }
+
+        function goBack() {
+            if (pageHistory.length > 0) {
+                const prevPage = pageHistory.pop();
+                document.querySelectorAll('.page').forEach(page => {
+                    page.classList.remove('active');
+                });
+                document.getElementById(prevPage).classList.add('active');
+                currentPage = prevPage;
+                updateTabBar(prevPage);
+            }
+        }
+
+        function updateTabBar(pageId) {
+            const tabItems = document.querySelectorAll('.tab-item');
+            tabItems.forEach(item => item.classList.remove('active'));
+            
+            const pageMap = {
+                'page-home': 0,
+                'page-city': 1,
+                'page-consult': 2,
+                'page-medical': 3,
+                'page-health': 3,
+                'page-emotion': 3
+            };
+            
+            const tabIndex = pageMap[pageId];
+            if (tabIndex !== undefined) {
+                tabItems[tabIndex].classList.add('active');
+            }
+        }
+
+        // 登录功能
+        function login() {
+            const inputs = document.querySelectorAll('#page-login input');
+            const phone = inputs[0].value;
+            const password = inputs[1].value;
+            
+            if (!phone || phone.length < 11) {
+                showToast('请输入正确的手机号');
+                return;
+            }
+            if (!password) {
+                showToast('请输入密码');
+                return;
+            }
+            
+            showToast('登录成功！');
+            setTimeout(() => {
+                goToPage('page-home');
+            }, 500);
+        }
+
+        function switchLoginTab(element, type) {
+            document.querySelectorAll('.login-tab').forEach(tab => tab.classList.remove('active'));
+            element.classList.add('active');
+            
+            const passwordGroup = document.getElementById('password-group');
+            if (type === 'code') {
+                passwordGroup.style.display = 'none';
+            } else {
+                passwordGroup.style.display = 'block';
+            }
+        }
+
+        function socialLogin(type) {
+            const names = { wechat: '微信', phone: '手机' };
+            showToast(`正在唤起${names[type]}登录...`);
+        }
+
+        // 城市选择
+        function selectCity(element, cityName) {
+            document.querySelectorAll('.city-tag').forEach(tag => tag.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('current-city').textContent = cityName;
+            showToast(`已切换到${cityName}`);
+            setTimeout(() => goToPage('page-home'), 500);
+        }
+
+        function selectCityItem(element, cityName) {
+            document.querySelectorAll('.city-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+            document.getElementById('current-city').textContent = cityName;
+            showToast(`已切换到${cityName}`);
+            setTimeout(() => goToPage('page-home'), 500);
+        }
+
+        // Banner 轮播
+        function startBannerCarousel() {
+            bannerInterval = setInterval(() => {
+                currentBanner = (currentBanner + 1) % 2;
+                switchBanner(currentBanner);
+            }, 4000);
+        }
+
+        function stopBannerCarousel() {
+            clearInterval(bannerInterval);
+        }
+
+        function switchBanner(index) {
+            currentBanner = index;
+            document.querySelectorAll('.banner-slide').forEach((slide, i) => {
+                slide.classList.toggle('active', i === index);
+            });
+            document.querySelectorAll('.banner-dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+            });
+        }
+
+        // Toast 提示
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2000);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabBar = document.getElementById('tab-bar');
+            tabBar.style.display = 'none';
+        });
+
+        // 输入框焦点效果
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.closest('.form-input-wrapper, .search-input-wrapper')?.classList.add('focused');
+            });
+            input.addEventListener('blur', function() {
+                this.closest('.form-input-wrapper, .search-input-wrapper')?.classList.remove('focused');
+            });
+        });
+    </script>
+</body>
+</html>
